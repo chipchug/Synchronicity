@@ -1,3 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04161c">
+<meta name="description" content="Synchronicity — Massage &amp; Energetic Bodywork. Coming soon.">
 <title>Synchronicity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +28,7 @@ body{background:#04161c;color:#fff;overflow:hidden;font-family:Montserrat,system
 .logo{width:clamp(250px,31vw,820px);aspect-ratio:2048/1061;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;
   background:
     linear-gradient(105deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%) 0 0/260% 100% no-repeat,
-    linear-gradient(90deg,#3f8e8c 0%,#4f9a98 40%,#9fc9c7 72%,#d6e8e5 100%) bottom/100% 8.3% no-repeat,
+    linear-gradient(90deg,#63b1ad 0%,#74bcb8 40%,#b5dcda 72%,#e4f1ef 100%) bottom/100% 8.3% no-repeat,
     radial-gradient(ellipse 14% 26% at 50% 30%,rgba(86,170,225,.85),rgba(86,170,225,0) 75%),
     radial-gradient(ellipse 18% 16% at 66% 72%,rgba(120,190,230,.7),rgba(120,190,230,0) 80%),
     linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0) 30%,rgba(60,140,150,.15) 90%),
@@ -31,12 +38,15 @@ body{background:#04161c;color:#fff;overflow:hidden;font-family:Montserrat,system
 .soon{margin:0;font-weight:600;font-size:clamp(14px,1.3vw,30px);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,20,28,.6);opacity:0;transition:opacity 2s ease-in-out 1s}
 .in .glow{opacity:1;transform:none}
 .in .soon{opacity:.96}
-@media(max-width:600px){.logo{width:min(80vw,420px)}}
+@media(max-width:600px){.logo{width:88vw}.lockup{gap:44px;transform:translateY(-4%)}.soon{font-size:16px;letter-spacing:.08em}}
 @media(prefers-reduced-motion:reduce){.glow,.soon{transition-duration:.01s}.logo{animation:none}}
+video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;opacity:0}
 </style>
+</head>
+<body>
 
 <main class="stage" id="stage">
-  <video class="bg" id="waves" src="waves.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <video class="bg" id="waves" src="waves.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
   <div class="shade"></div>
   <div class="lockup">
     <div class="glow"><div class="logo" role="img" aria-label="Synchronicity — Massage &amp; Energetic Bodywork"></div></div>
@@ -48,12 +58,20 @@ body{background:#04161c;color:#fff;overflow:hidden;font-family:Montserrat,system
 {
   const stage = document.getElementById('stage');
   const v = document.getElementById('waves');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   let started = false;
   // Logo waits for 1 second of moving waves, then fades in over 2 seconds.
   const reveal = () => { if (started) return; started = true; setTimeout(() => stage.classList.add('in'), 1000); };
+  const tryPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   v.addEventListener('playing', reveal, { once: true });
-  const p = v.play && v.play();
-  if (p && p.catch) p.catch(reveal);           // autoplay blocked: still reveal over the poster
-  setTimeout(reveal, 2500);                    // safety net for slow connections
+  tryPlay();
+  v.addEventListener('canplay', tryPlay, { once: true });
+  // If the phone blocks autoplay (e.g. Low Power Mode), start on the first touch, tap or scroll.
+  ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown'].forEach(e => window.addEventListener(e, tryPlay, { once: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+  setTimeout(reveal, 2500);                    // safety net: reveal over the still frame
 }
 </script>
+</body>
+</html>
